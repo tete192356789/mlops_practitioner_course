@@ -339,6 +339,9 @@ with mlflow.start_run(
         code_paths=["src"],  # project code shipped with the model
         extra_pip_requirements=["pandas"],  # appended to the inferred env
         metadata={"dataset": "synthetic-v1", "task": "regression"},
+        # skops (MLflow 3's sklearn serializer) refuses classes it hasn't been
+        # told to trust; ≥0.16 no longer trusts the RandomForest tree storage.
+        skops_trusted_types=["sklearn.tree._tree.Tree"],
     )
     print(f"  logged model: {model_info.model_uri}")
 

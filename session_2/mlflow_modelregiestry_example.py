@@ -15,7 +15,7 @@ import mlflow.sklearn
 import numpy as np
 from mlflow import MlflowClient
 
-TRACKING_URI = "http://localhost:5000"
+TRACKING_URI = "http://localhost:5001"
 MODEL_NAME = "RideDurationModel"
 
 # The MlflowClient URI only governs calls made through `client`. The *fluent*

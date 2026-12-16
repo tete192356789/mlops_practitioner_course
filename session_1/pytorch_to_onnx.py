@@ -43,6 +43,7 @@ torch.onnx.export(
     },
 )
 
+print("################")
 # ── Always validate the export ─────────────────────
 import onnx  # noqa: E402  (imported at point of use for teaching clarity)
 

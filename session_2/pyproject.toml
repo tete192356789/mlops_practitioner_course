@@ -14,6 +14,7 @@ dependencies = [
     "pyarrow>=15",      # parquet engine
     "pyyaml>=6",        # config/config.yaml loader
     "joblib>=1.3",      # model (de)serialization
+    "structlog>=26.1.0",
 ]
 
 [project.optional-dependencies]

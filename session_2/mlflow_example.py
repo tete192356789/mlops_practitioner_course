@@ -42,7 +42,11 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import mlflow
+import mlflow.sklearn
+import mlflow.xgboost
 import numpy as np
+from mlflow.tracking import MlflowClient
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.neural_network import MLPRegressor
@@ -50,16 +54,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBRegressor
 
-import mlflow
-import mlflow.sklearn
-import mlflow.xgboost
-from mlflow.tracking import MlflowClient
-
 from src.train import FEATURES, evaluate, generate_data, split_data
 
 # Point at the tracking server started via docker compose. Override with the
 # MLFLOW_TRACKING_URI env var (e.g. to log to a remote server).
-TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
+TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5001")
 
 # Name under which the WINNING model lives in the Model Registry (a separate
 # concept from the experiment: an experiment groups *runs*, the registry
@@ -275,13 +274,16 @@ for run_name, family, params, build in MODEL_ZOO:
         else:
             # MLflow ≥3 serializes sklearn models with `skops`, which audits
             # every class in the pickle and rejects ones it doesn't know.
-            # The MLP's Adam optimizer state is such a class → trust it
-            # explicitly (safer than switching back to raw pickle).
-            trusted = (
-                ["sklearn.neural_network._stochastic_optimizers.AdamOptimizer"]
-                if family == "mlp"
-                else None
-            )
+            # Trust only the classes each family actually needs (safer than
+            # switching back to raw pickle):
+            #   mlp → the Adam optimizer state
+            #   random_forest → the tree node storage (skops ≥0.16 no longer trusts it
+            #         by default). MLflow records this list in the MLmodel
+            #         file, so load_model() reuses it automatically.
+            trusted = {
+                "mlp": ["sklearn.neural_network._stochastic_optimizers.AdamOptimizer"],
+                "random_forest": ["sklearn.tree._tree.Tree"],
+            }.get(family)
             mlflow.sklearn.log_model(
                 model,
                 name="model",

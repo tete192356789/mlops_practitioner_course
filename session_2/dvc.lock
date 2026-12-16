@@ -9,8 +9,8 @@ stages:
       size: 431
     - path: data/raw/rides.csv
       hash: md5
-      md5: e1cb0d09e932ce7331f17da958cd70d7
-      size: 70630
+      md5: 609d841f6b8bb03173fc73f9f0fcfd43
+      size: 77726
     - path: src/config.py
       hash: md5
       md5: 2c9ece5d1b1a19799ba37520bbe08d05
@@ -22,19 +22,19 @@ stages:
     outs:
     - path: data/processed/train.parquet
       hash: md5
-      md5: 48e5c98ceee9869000f24760a5045484
-      size: 30102
+      md5: 77259a361117bf85c87de5b16d857265
+      size: 32905
     - path: data/processed/val.parquet
       hash: md5
-      md5: c6c6ebdef8f881af2b8fcac86c4efae8
-      size: 9223
+      md5: b5a870afa9f13ec3a49c56a63fb6e230
+      size: 9879
   train:
     cmd: python src/train.py
     deps:
     - path: data/processed/train.parquet
       hash: md5
-      md5: 48e5c98ceee9869000f24760a5045484
-      size: 30102
+      md5: 77259a361117bf85c87de5b16d857265
+      size: 32905
     - path: src/config.py
       hash: md5
       md5: 2c9ece5d1b1a19799ba37520bbe08d05
@@ -50,19 +50,19 @@ stages:
     outs:
     - path: models/rf_model.pkl
       hash: md5
-      md5: 413860cf388c1d6e38e16d6e4483edd3
-      size: 946945
+      md5: e11b317e2511722e0a505fc292620835
+      size: 1361585
   evaluate:
     cmd: python src/evaluate.py
     deps:
     - path: data/processed/val.parquet
       hash: md5
-      md5: c6c6ebdef8f881af2b8fcac86c4efae8
-      size: 9223
+      md5: b5a870afa9f13ec3a49c56a63fb6e230
+      size: 9879
     - path: models/rf_model.pkl
       hash: md5
-      md5: 413860cf388c1d6e38e16d6e4483edd3
-      size: 946945
+      md5: e11b317e2511722e0a505fc292620835
+      size: 1361585
     - path: src/config.py
       hash: md5
       md5: 2c9ece5d1b1a19799ba37520bbe08d05
@@ -78,5 +78,5 @@ stages:
     outs:
     - path: metrics/scores.json
       hash: md5
-      md5: 0eef711432b76bb99fae6b45c780c176
+      md5: 1ac731c5e790c128f34e316b8bbadb7c
       size: 89
